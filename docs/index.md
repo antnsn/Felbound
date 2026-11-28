@@ -16,9 +16,6 @@ The warlock helper for World of Warcraft: Forever.
 
 ---
 
-{: .note }
-Felbound is in beta. Spell IDs come from Classic and are being checked on Forever. If something doesn't work, say so on [CurseForge](https://www.curseforge.com/wow/addons/felbound) or [GitHub](https://github.com/antnsn/Felbound/issues).
-
 ## Why Felbound exists
 
 Between fights a warlock has a short list of things to keep in order: a demon out, Demon Armor up, a Healthstone in the bags, enough Soul Shards. Forgetting one of them shows in the next pull.
