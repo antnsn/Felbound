@@ -10,8 +10,6 @@ Felbound reminds you of what a warlock needs between fights: a demon that isn't 
 
 **Full guide:** https://antnsn.github.io/Felbound/
 
-**Beta:** Felbound is new. Spell IDs come from Classic and are checked on Forever before 0.1.0; tell us what doesn't work.
-
 ## Your demon
 - **No demon out** (out of combat, not mounted): click the card to summon the one you chose. Auto summons the Voidwalker once you know it, else the Imp.
 - Says when the summon needs a **Soul Shard** and you have none.
@@ -54,6 +52,10 @@ Felbound is one of the Bound addons, one per class, built on the same core: Ligh
 
 ## Changelog
 <!-- changelog:start -->
+### 0.1.0
+
+- **Camp Benefits** (Forever's campfire buff, new **Camp** page): a warning before it runs out, and a chat line naming the camp features you ticked that the campfire lacks (Camp Chair, First Aid Kit, Mana Well, ...). From LibBound, the same in every Bound addon.
+
 ### 0.1.0 beta 6
 
 - **Carrot on a Stick** (Extras page, off by default): put it on when you mount, in the trinket slot you pick, and your own trinket back when you get off. Not in instances; in combat it waits until the fight is over. From LibBound, the same as in Lightbound.
