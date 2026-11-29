@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - **Nightfall**: Shadow Trance (an instant Shadow Bolt) as a movable icon while you have it, in combat too (drawn by the game). Extras page. From LibBound's new proc watch.
 
