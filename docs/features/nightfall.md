@@ -21,4 +21,4 @@ It shows only when you have the talent. Move it with `/fel unlock`.
 
 ## Settings
 
-In `/fel`, page **Extras**, section **Procs**: **Show Nightfall (Shadow Trance)** (on by default).
+In `/fel`, page **Procs**: **Show Nightfall (Shadow Trance)** (on by default).

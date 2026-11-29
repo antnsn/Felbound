@@ -8,7 +8,7 @@ if wb.mood == "warlock" then
 	wb.check(wb.shown("FelboundOptions"), "/fel opens the options")
 	local titles = {}
 	for _, p in ipairs(wb.ns.optionsState.pages) do titles[#titles + 1] = p.title end
-	wb.expect("pages", table.concat(titles, ", "), "Demon & armor, Stones & shards, Travel, Extras, Camp, Skin")
+	wb.expect("pages", table.concat(titles, ", "), "Demon & armor, Stones & shards, Travel, Extras, Procs, Camp, Skin")
 else
 	wb.state.player.classFile, wb.state.player.class = "MAGE", "Mage"
 	wb.login()
