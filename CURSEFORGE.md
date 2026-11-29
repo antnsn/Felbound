@@ -53,6 +53,10 @@ Felbound is one of the Bound addons, one per class, built on the same core: Ligh
 
 ## Changelog
 <!-- changelog:start -->
+### 0.2.1
+
+- The proc switches have their own **Procs** page; on the Extras page the text ran into the buttons at the bottom.
+
 ### 0.2.0
 
 - **Nightfall**: Shadow Trance (an instant Shadow Bolt) as a movable icon while you have it, in combat too (drawn by the game). Extras page. From LibBound's new proc watch.
