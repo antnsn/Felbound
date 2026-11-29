@@ -53,6 +53,10 @@ Felbound is one of the Bound addons, one per class, built on the same core: Ligh
 
 ## Changelog
 <!-- changelog:start -->
+### 0.2.0
+
+- **Nightfall**: Shadow Trance (an instant Shadow Bolt) as a movable icon while you have it, in combat too (drawn by the game). Extras page. From LibBound's new proc watch.
+
 ### 0.1.0
 
 - **Camp Benefits** (Forever's campfire buff, new **Camp** page): a warning before it runs out, and a chat line naming the camp features you ticked that the campfire lacks (Camp Chair, First Aid Kit, Mana Well, ...). From LibBound, the same in every Bound addon.
