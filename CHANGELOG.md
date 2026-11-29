@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Nightfall, painted**: Shadow Trance shows as a painted fel flame with purple flame wings, burning while you have it: a breathing glow, light streaming back through the flames, wisps peeling off. **Painted Nightfall (Shadow Trance)** on the Procs page switches back to the icon. From LibBound 49's proc art.
+- **Sound when Nightfall (Shadow Trance) comes** (Procs page, off by default): a warning sound when you get Shadow Trance, in combat too. From LibBound 49.
+
 ## 0.2.2 beta 1
 
 - **Unlock frames** in the options window steps the window aside so you can drag the frames; locking them brings it back. From LibBound.
