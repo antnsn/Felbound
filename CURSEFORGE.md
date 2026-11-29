@@ -23,7 +23,7 @@ Felbound reminds you of what a warlock needs between fights: a demon that isn't 
 - **Press Escape**: beside the game menu you get Ritual of Summoning, Unending Breath and your Hearthstone.
 
 ## Also in it
-- **Nightfall**: Shadow Trance (an instant Shadow Bolt) as a movable icon while you have it, in combat too (drawn by the game). Extras page.
+- **Nightfall**: Shadow Trance (an instant Shadow Bolt) as a movable icon while you have it, in combat too (drawn by the game). Procs page.
 - **Buff key** (Extras page): out of combat, each press casts the next thing a card asks for.
 - **Well Rested and Well Fed**: a countdown before they run out, with a sound if you like.
 - **Camp Benefits**: a countdown before the campfire buff runs out, and which ticked camp features it lacks.
