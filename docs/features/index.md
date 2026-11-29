@@ -19,3 +19,4 @@ Felbound does a few small warlock jobs for you. Each page below covers one of th
 - [Skins](skins.html): Fel, Blizzard or Flat, to match the rest of your UI.
 - [Layout](layout.html): moving and resizing frames, the grid, and the minimap button.
 - [Explanations in tooltips](explanations.html): a short explanation on every card and button.
+- [Nightfall](nightfall.html): Shadow Trance (instant Shadow Bolt) shown while you have it, in combat too.

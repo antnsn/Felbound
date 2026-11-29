@@ -18,4 +18,5 @@ Demon.lua
 Armor.lua
 Stones.lua
 Travel.lua
+Procs.lua
 Options.lua
