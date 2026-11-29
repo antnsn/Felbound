@@ -31,7 +31,7 @@ The button works with minimap addons such as EllesmereUI, SexyMap, ElvUI, Minima
 
 ## How to use it
 
-1. Type `/fel unlock`, Shift-click the minimap button, or click **Unlock frames** at the bottom of the `/fel` window.
+1. Type `/fel unlock`, Shift-click the minimap button, or click **Unlock frames** at the bottom of the `/fel` window. The window steps aside while you drag and comes back when you lock.
 2. Drag cards into place. Scroll on a card to resize it.
 3. Click **Lock** on the bar at the top, type `/fel lock`, or click **Lock frames** in the `/fel` window.
 4. Made a mess? `/fel reset` (or **Reset positions** in `/fel`) puts everything back.

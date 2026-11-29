@@ -55,7 +55,7 @@ Want one key instead of clicking cards? Set the **Buff key** on the **Extras** p
 
 ## 5. Put the frames where you want them
 
-1. Type `/fel unlock`, Shift-click the minimap button, or click **Unlock frames** at the bottom of the `/fel` window. Every Felbound card shows with sample text.
+1. Type `/fel unlock`, Shift-click the minimap button, or click **Unlock frames** at the bottom of the `/fel` window. Every Felbound card shows with sample text. The window steps aside while you drag and comes back when you lock.
 2. Drag each card where you want it. Scroll the mouse wheel over a card to resize it.
 3. Type `/fel lock` or click **Lock** on the bar at the top of the screen.
 
