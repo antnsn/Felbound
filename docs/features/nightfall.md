@@ -11,14 +11,18 @@ With the Nightfall talent, Corruption and Drain Life can give you **Shadow Tranc
 
 ## What it shows
 
-- **The Shadow Trance icon** with a swipe for the time left, only while you have it.
+**A painted fel flame** (on by default), only while you have Shadow Trance: a green head with purple flame wings that burns, with a glow that breathes, light streaming back through the flames and wisps peeling off.
 
-Forever hides your buffs from addons in combat. Felbound doesn't read the buff itself: it hands it to the game's own aura display, and the game draws the icon into Felbound's frame.
+**The plain look** (untick **Painted Nightfall (Shadow Trance)**): the Shadow Trance icon with a swipe for the time left.
+
+Forever hides your buffs from addons in combat. Felbound doesn't read the buff itself: it hands it to the game's own aura display, and the game draws the flame (or the icon) into Felbound's frame.
 {: .note }
-Because Felbound never sees the buff, it can't play a sound when it comes: what you see is what the game draws.
+Felbound never reads the buff. The sound comes from the game showing the flame: that moment reaches Felbound in combat too.
 
 It shows only when you have the talent. Move it with `/fel unlock`.
 
 ## Settings
 
-In `/fel`, page **Procs**: **Show Nightfall (Shadow Trance)** (on by default).
+In `/fel`, page **Procs**: **Show Nightfall (Shadow Trance)** and **Painted Nightfall (Shadow Trance)** (both on by default), and **Sound when Nightfall (Shadow Trance) comes** (off by default).
+
+The flame is a Felbound painting; its glow, light and wisps are laid on in `tools/nightfall_art`.
