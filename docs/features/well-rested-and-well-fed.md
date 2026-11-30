@@ -46,3 +46,9 @@ Right after you log in or change zones, Felbound waits a few seconds for the gam
 
 **"Well Fed is gone" and the rebuff warning at the same time?**
 No. With **Keep following it after it's gone** on, you get the card and the rebuff warning instead of the plain "is gone" message.
+
+## Riding and in town
+
+On the **Skin** page, under **General**: **Hide buff cards while mounted** and **Hide them in
+cities and inns** (both off by default). While one applies, every buff card and its warnings
+wait; a warning that was due comes when you get off or leave town.
