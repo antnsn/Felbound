@@ -1,4 +1,4 @@
---@moods: talent notalent unlock art plain sound
+--@moods: talent notalent unlock art plain sound lateart report
 -- Nightfall (Procs.lua, LibBound ProcWatch): Shadow Trance drawn by the game, no stack pips
 local T = dofile(wb.dir .. "/tests/_warlock.lua")
 local m = wb.mood
@@ -38,7 +38,7 @@ elseif m == "art" then
 	wb.check(w.classic:IsShown() and not w.artHolder:IsShown(), "switched off: back to the icon")
 	wb.expect("the plain frame is 44 px", (wb.frame(name):GetWidth()), 44)
 	ns.db.nightfallArt = true
-	w.artOK = false
+	w.artOK, w.artDone = false, false -- the setup failed (not only late)
 	wb.fire("SPELLS_CHANGED")
 	wb.check(w.classic:IsShown() and not w.artHolder:IsShown(), "art setup failed: the icon stays")
 elseif m == "sound" then
@@ -61,4 +61,20 @@ elseif m == "sound" then
 	wb.expect("the plain icon plays it too", played, 2)
 elseif m == "plain" then
 	wb.check(w.classic:IsShown() and not w.artHolder:IsShown(), "Painted off in the settings: the icon")
+end
+if m == "lateart" then
+	-- the game hands the picture's button over only later (when the buff first comes)
+	local ab = w.artStages[1]
+	w.artStages, w.artOK = {}, false
+	ns.modules[1]:Update()
+	for _, mod in ipairs(ns.modules) do if mod.Update then mod:Update() end end
+	wb.check(w.classic:IsShown() and w.artHolder:IsShown(), "waiting: the plain icon, the art shown so the game can fill it")
+	w.artStages[1] = ab; w.relayout()
+	wb.check(w.artOK and not w.classic:IsShown() and w.artHolder:IsShown(), "handed over: the art takes over")
+elseif m == "report" then
+	wb.slash("/fel procs")
+	wb.check(wb.printed("nightfall: native true, art true"), "/fel procs reports the setup")
+	ns.procWatches[1].initErr = "boom"
+	wb.slash("/fel procs")
+	wb.check(wb.printed("initErr: boom"), "and an init error, even when the other errors are empty")
 end
