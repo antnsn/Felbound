@@ -54,6 +54,10 @@ Felbound is one of the Bound addons, one per class, built on the same core: Ligh
 
 ## Changelog
 <!-- changelog:start -->
+### 0.2.3
+
+- **Hide buff cards while mounted** and **in cities and inns** (Skin page, General; both off by default): the buff cards and their warnings wait until you get off or leave town. From LibBound.
+
 ### 0.2.2
 
 - **Nightfall, painted**: Shadow Trance shows as a painted fel flame with purple flame wings, burning while you have it: a breathing glow, light streaming back through the flames, wisps peeling off. **Painted Nightfall (Shadow Trance)** on the Procs page switches back to the icon. From LibBound 49's proc art.
