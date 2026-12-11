@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Your DoTs and curses on the target, with timers** (**DoTs** page): a bar per debuff, or a timeline across or up where each icon slides toward now. The game draws the timers, so they keep running in dungeon fights where addons can't read the target's debuffs. A debuff you haven't put on shows dim; the last 3 seconds pulse. From LibBound 81-82.
 - **No reminders while you're dead.** Cards stay hidden while you're dead or running back as a spirit, and come back once you're alive. From LibBound 67.
 
 ## 0.2.6
