@@ -1,4 +1,4 @@
---@moods: bars unlock ooc notarget secret switch unknown nocontainer reloadcombat group timelineH timelineV long pulse pulseoff castgroup spellbook options report castids secretguid bookcombat castswitch parked parkedearly mouseover rankdur samename grouptarget focusgroup minimized rank1
+--@moods: bars unlock ooc notarget secret switch unknown nocontainer reloadcombat group timelineH timelineV long pulse pulseoff castgroup spellbook options report castids secretguid bookcombat castswitch parked parkedearly mouseover rankdur samename grouptarget focusgroup minimized rank1 seconds refused minimizefade mouseblocked initfail placefail
 -- Your DoTs on the target (Dots.lua, LibBound DotWatch): the game's aura container on "target"
 local T = dofile(wb.dir .. "/tests/_warlock.lua")
 local m = wb.mood
@@ -8,11 +8,11 @@ s.spells[172], s.spells[348], s.spells[980] = "Corruption", "Immolate", "Curse o
 if m ~= "rank1" and m ~= "rankdur" then s.spells[25311] = "Corruption" end -- the top rank: 18 s
 s.target = { name = "Defias Thug", enemy = true, guid = "Creature-0-1-1-1-100-1" }
 -- nocontainer logs in during a fight, so the build waits until the client has lost AuraContainer
-if m == "reloadcombat" or m == "nocontainer" or m == "bookcombat" or m == "parkedearly" or m == "rankdur" then s.inCombat = true end
+if m == "reloadcombat" or m == "nocontainer" or m == "bookcombat" or m == "parkedearly" or m == "rankdur" or m == "initfail" then s.inCombat = true end
 if m == "long" then s.spells[1490] = "Curse of the Elements"; s.spells[980] = nil end
 if m == "castids" then s.spells[172] = nil; s.spells[555] = "Corruption" end
-if m == "castgroup" or m == "grouptarget" or m == "focusgroup" then s.spells[1490] = "Curse of the Elements" end
-local look = (m == "timelineH" or m == "long" or m == "parked" or m == "parkedearly" or m == "rankdur") and "timelineH" or m == "timelineV" and "timelineV" or nil
+if m == "castgroup" or m == "grouptarget" or m == "focusgroup" or m == "placefail" then s.spells[1490] = "Curse of the Elements" end
+local look = (m == "timelineH" or m == "long" or m == "parked" or m == "parkedearly" or m == "rankdur" or m == "placefail") and "timelineH" or m == "timelineV" and "timelineV" or nil
 local saved = {}
 if look then saved.dotLook = look end
 if m == "pulseoff" then saved.dotPulse = 0 end
@@ -30,6 +30,14 @@ if m == "rankdur" then -- a per-rank duration table, as an addon may give it
 	local slot = wb.ns.dotWatch.slots[1]
 	slot.members[1].duration = { [172] = 12, [25311] = 18 }
 	slot.duration = slot.members[1].duration
+	wb.combat(false); wb.advance(0.5)
+end
+if m == "initfail" then -- the game's button refuses a child frame (seen in combat by ForeverAuras)
+	local CF = wb.G.CreateFrame
+	rawset(wb.G, "CreateFrame", function(kind, n, parent, ...)
+		if kind == "Frame" and parent and rawget(parent, "__kind") == "AuraButton" then error("refused") end
+		return CF(kind, n, parent, ...)
+	end)
 	wb.combat(false); wb.advance(0.5)
 end
 if m == "parkedearly" then -- the game hands over no button until the debuff first comes
@@ -296,4 +304,47 @@ elseif m == "minimized" then
 	wb.check(not wb.shown(name), "hidden for good once the fight ends")
 elseif m == "rank1" then
 	wb.expect("Corruption rank 1 (the only one known) lasts 12 s", ns.DotSlots()[1].duration, 12)
+elseif m == "seconds" then
+	local corr = ns.DotSlots()[1]
+	wb.check(corr.timeText and corr.timeBound, "the game writes the seconds into the bar (SetDurationText)")
+elseif m == "refused" then
+	local corr = ns.DotSlots()[1]
+	local fail = 1
+	local orig = corr.container.SetEnabled
+	corr.container.SetEnabled = function(c, on)
+		if on and fail > 0 then fail = fail - 1; error("refused") end
+		return orig(c, on)
+	end
+	wb.combat(true)
+	s.target = { name = "Defias Pillager", enemy = true, guid = "Creature-0-1-1-1-101-2" }
+	wb.fire("PLAYER_TARGET_CHANGED")
+	wb.check(corr.off and corr.retargetErr, "a refused enable is noted")
+	wb.advance(0.5)
+	wb.check(not corr.off, "and tried again until it works")
+elseif m == "minimizefade" then
+	local f = wb.frame(name)
+	wb.combat(true); wb.advance(0.5)
+	f:Dismiss(); wb.advance(0.5)
+	wb.check(wb.shown(name) and not visible(), "minimized in combat: faded, not hidden (it holds the game's containers)")
+	wb.combat(false); wb.advance(0.5)
+	wb.check(not wb.shown(name), "hidden once the fight ends")
+elseif m == "mouseblocked" then
+	local f = wb.frame(name)
+	wb.combat(true); wb.advance(0.5)
+	local function blocked() error("Interface action failed because of an AddOn") end
+	f.EnableMouse, f.SetMouseMotionEnabled, f.SetMouseClickEnabled = blocked, blocked, blocked
+	s.target = nil; wb.fire("PLAYER_TARGET_CHANGED"); wb.advance(0.5)
+	wb.check(not visible(), "the target gone: hidden, without an error from blocked mouse calls")
+elseif m == "initfail" then
+	local corr = ns.dotWatch.slots[1]
+	wb.check(corr.initErr, "the failed hand-over is noted")
+	wb.check(not corr.bar, "and leaves no bar behind that could stay full")
+elseif m == "placefail" then
+	local curse
+	for _, slot in ipairs(ns.DotSlots()) do if slot.key == "curse" then curse = slot end end
+	wb.combat(true)
+	curse.bar.SetParent = function() error("refused") end
+	curse.bar.SetSize = function() error("refused") end
+	wb.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "c-p", 1490)
+	wb.expect("relabelled without an error", curse.name, "Curse of the Elements")
 end
