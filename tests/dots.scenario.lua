@@ -1,4 +1,4 @@
---@moods: bars unlock ooc notarget secret switch unknown nocontainer reloadcombat group timelineH timelineV long pulse pulseoff castgroup spellbook options report castids secretguid bookcombat castswitch parked parkedearly mouseover rankdur samename grouptarget focusgroup minimized rank1 seconds refused minimizefade mouseblocked initfail placefail
+--@moods: bars unlock ooc notarget secret switch unknown nocontainer reloadcombat group timelineH timelineV long pulse pulseoff castgroup spellbook options report castids secretguid bookcombat castswitch parked parkedearly mouseover rankdur samename grouptarget focusgroup minimized rank1 seconds refused minimizefade mouseblocked initfail placefail owner ownerH locked
 -- Your DoTs on the target (Dots.lua, LibBound DotWatch): the game's aura container on "target"
 local T = dofile(wb.dir .. "/tests/_warlock.lua")
 local m = wb.mood
@@ -8,11 +8,11 @@ s.spells[172], s.spells[348], s.spells[980] = "Corruption", "Immolate", "Curse o
 if m ~= "rank1" and m ~= "rankdur" then s.spells[25311] = "Corruption" end -- the top rank: 18 s
 s.target = { name = "Defias Thug", enemy = true, guid = "Creature-0-1-1-1-100-1" }
 -- nocontainer logs in during a fight, so the build waits until the client has lost AuraContainer
-if m == "reloadcombat" or m == "nocontainer" or m == "bookcombat" or m == "parkedearly" or m == "rankdur" or m == "initfail" then s.inCombat = true end
+if m == "reloadcombat" or m == "nocontainer" or m == "bookcombat" or m == "parkedearly" or m == "rankdur" or m == "initfail" or m == "owner" or m == "ownerH" then s.inCombat = true end
 if m == "long" then s.spells[1490] = "Curse of the Elements"; s.spells[980] = nil end
 if m == "castids" then s.spells[172] = nil; s.spells[555] = "Corruption" end
-if m == "castgroup" or m == "grouptarget" or m == "focusgroup" or m == "placefail" then s.spells[1490] = "Curse of the Elements" end
-local look = (m == "timelineH" or m == "long" or m == "parked" or m == "parkedearly" or m == "rankdur" or m == "placefail") and "timelineH" or m == "timelineV" and "timelineV" or nil
+if m == "castgroup" or m == "grouptarget" or m == "focusgroup" or m == "placefail" or m == "locked" then s.spells[1490] = "Curse of the Elements" end
+local look = (m == "timelineH" or m == "long" or m == "parked" or m == "parkedearly" or m == "rankdur" or m == "placefail" or m == "ownerH" or m == "locked") and "timelineH" or m == "timelineV" and "timelineV" or nil
 local saved = {}
 if look then saved.dotLook = look end
 if m == "pulseoff" then saved.dotPulse = 0 end
@@ -37,6 +37,40 @@ if m == "initfail" then -- the game's button refuses a child frame (seen in comb
 	rawset(wb.G, "CreateFrame", function(kind, n, parent, ...)
 		if kind == "Frame" and parent and rawget(parent, "__kind") == "AuraButton" then error("refused") end
 		return CF(kind, n, parent, ...)
+	end)
+	wb.combat(false); wb.advance(0.5)
+end
+-- is obj inside frame (parent chain)?
+local function inside(obj, frame)
+	local p = obj and obj:GetParent()
+	for _ = 1, 20 do
+		if not p then return false end
+		if p == frame then return true end
+		p = p:GetParent()
+	end
+	return false
+end
+if m == "owner" or m == "ownerH" then -- the client's rule: what the button drives must be inside it
+	local CF = wb.G.CreateFrame
+	rawset(wb.G, "CreateFrame", function(kind, ...)
+		local f = CF(kind, ...)
+		if kind ~= "AuraContainer" then return f end
+		local add = f.AddAuraSlot
+		f.AddAuraSlot = function(c, key, filter, o)
+			local init = o and o.initializeFrame
+			if init then
+				o.initializeFrame = function(ab)
+					local function guard(obj)
+						if not inside(obj, ab) then error("bad object in function call (must be the owner or a direct or indirect descendant of owner)") end
+					end
+					ab.SetDurationBar = function(_, sb) guard(sb) end
+					ab.SetDurationText = function(_, fs) guard(fs) end
+					return init(ab)
+				end
+			end
+			return add(c, key, filter, o)
+		end
+		return f
 	end)
 	wb.combat(false); wb.advance(0.5)
 end
@@ -76,6 +110,10 @@ if m == "bars" then
 		wb.check(slot.container and slot.filter, slot.key .. ": a container slot was added")
 		wb.check(slot.bar and slot.bound, slot.key .. ": the game's button got our bar")
 	end
+	local corr = ns.DotSlots()[1]
+	wb.check(corr.iconBound, "the game writes the debuff's icon (SetIcon): a group's icon follows the cast in combat")
+	local _, mrel = corr.mover:GetPoint(1)
+	wb.check(mrel == corr.button and corr.mover:IsShown(), "bars: that icon sits on the button over the row's icon")
 elseif m == "unlock" then
 	wb.slash("/fel unlock"); wb.advance(0.5)
 	wb.check(visible(), "unlocked out of combat: shown to place it")
@@ -132,9 +170,12 @@ elseif m == "timelineH" or m == "timelineV" then
 	wb.check(rel == corr.bar:GetStatusBarTexture(), "the icon rides the end of the fill")
 	wb.expect("at the fill's end", rp, m == "timelineH" and "RIGHT" or "TOP")
 	local _, srel, sp = corr.bar:GetPoint(1)
-	wb.check(srel == ns.dotWatch.strip, "the bar starts at the strip")
+	wb.check(srel == corr.clip, "the bar starts in its clip")
 	wb.expect("from now", sp, m == "timelineH" and "LEFT" or "BOTTOM")
-	wb.check(corr.bar:GetParent() == ns.dotWatch.strip, "inside the strip, which clips")
+	wb.check(inside(corr.bar, corr.button), "inside the game's button (the client drives only what it owns)")
+	wb.check(inside(corr.timeText, corr.button), "the seconds too")
+	local _, brel = corr.button:GetPoint(1)
+	wb.check(brel == ns.dotWatch.strip, "the button sits at now on the strip")
 	wb.slash("/fel unlock"); wb.advance(0.3)
 	wb.check(visible() and corr.sampleIcon and corr.sampleIcon:IsShown(), "unlocked: sample icons on the strip")
 	wb.slash("/fel lock"); wb.advance(0.3)
@@ -147,8 +188,10 @@ elseif m == "long" then
 	wb.expect("a 300 s curse keeps its true length (not capped)", curse.bar:GetWidth(), W * 300 / 30)
 	wb.check(curse.marker, "a static icon past the strip's end")
 	local _, mrel, mrp = curse.marker:GetPoint(1)
-	wb.check(mrel == ns.dotWatch.strip and mrp == "RIGHT", "just past the far end")
-	wb.check(not ns.DotSlots()[1].marker, "an 18 s DoT has none")
+	wb.check(mrel == curse.clip and mrp == "RIGHT", "just past the far end")
+	wb.check(inside(curse.marker, curse.button), "shown by the game with the debuff (no Lua in combat)")
+	wb.check(inside(curse.timeText, curse.clip), "its seconds are cut with the icon, not drawn past the strip")
+	wb.check(not ns.DotSlots()[1].marker:IsShown(), "an 18 s DoT shows none")
 elseif m == "pulse" or m == "pulseoff" then
 	local corr = ns.DotSlots()[1]
 	wb.combat(true)
@@ -347,4 +390,33 @@ elseif m == "placefail" then
 	curse.bar.SetSize = function() error("refused") end
 	wb.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "c-p", 1490)
 	wb.expect("relabelled without an error", curse.name, "Curse of the Elements")
+elseif m == "owner" or m == "ownerH" then
+	for _, slot in ipairs(ns.DotSlots()) do
+		wb.check(not slot.initErr, slot.key .. ": the client takes the bar (" .. tostring(slot.initErr) .. ")")
+		wb.check(slot.bar and slot.timeBound, slot.key .. ": bar and seconds bound")
+	end
+elseif m == "locked" then
+	-- in combat the client refuses every call from us into the button's subtree
+	local function locked() error("locked: auras are restricted") end
+	wb.combat(true); wb.advance(0.5)
+	local curse
+	for _, slot in ipairs(ns.DotSlots()) do
+		if slot.key == "curse" then curse = slot end
+		for _, k in ipairs({ "bar", "mover", "marker", "timeText", "clip", "root", "button" }) do
+			local o = slot[k]
+			if o then
+				for _, fn in ipairs({ "SetAlpha", "SetTexture", "SetPoint", "ClearAllPoints", "SetSize", "Show", "Hide", "SetShown", "SetParent", "SetAllPoints", "SetOrientation" }) do
+					o[fn] = locked
+				end
+			end
+		end
+	end
+	local corr = ns.DotSlots()[1]
+	corr.watch:Hide(); wb.advance(0.2)
+	wb.check(not corr.up, "the game hides the button: noted, without touching it")
+	corr.watch:Show(); wb.advance(0.2)
+	wb.check(corr.up, "and shows it again")
+	wb.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "c-l", 1490)
+	wb.expect("relabelled in combat without an error", curse.name, "Curse of the Elements")
+	wb.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "c-k", 172); wb.advance(17)
 end
