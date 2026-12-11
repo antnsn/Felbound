@@ -23,6 +23,7 @@ Felbound reminds you of what a warlock needs between fights: a demon that isn't 
 - **Press Escape**: beside the game menu you get Ritual of Summoning, Unending Breath and your Hearthstone.
 
 ## Also in it
+- **DoT timers** (DoTs page): your DoTs and curses on the target as bars or a timeline, drawn by the game so they keep running in dungeons.
 - **Dismiss a card**: right-click it, and it stays away until the problem is fixed.
 - **Riding or in town**: buff cards can wait while you're mounted or in a city or inn (Skin page, off by default).
 - **Nightfall**: Shadow Trance (an instant Shadow Bolt) as a painted fel flame that burns while you have it, in combat too (drawn by the game). Or the plain icon, and a sound when it comes if you like. Procs page.

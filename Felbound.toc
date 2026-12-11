@@ -19,4 +19,5 @@ Armor.lua
 Stones.lua
 Travel.lua
 Procs.lua
+Dots.lua
 Options.lua
