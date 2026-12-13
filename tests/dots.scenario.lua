@@ -162,10 +162,10 @@ elseif m == "group" then
 	wb.check(curse.idSet[980] and curse.idSet[1490] and curse.idSet[18223], "holding every curse's ranks")
 	wb.expect("named by the first curse until one is cast", curse.name, "Curse of Agony")
 elseif m == "timelineH" or m == "timelineV" then
-	local len = ns.dotWatch.scalePx -- pixels for 30 s; the strip adds half an icon at each end
+	local len, sec = ns.dotWatch.scalePx, ns.dotWatch.scaleSec -- pixels for the scale's seconds (fits the longest DoT since LibBound 89)
 	wb.check(len <= (m == "timelineH" and ns.dotWatch.strip:GetWidth() or ns.dotWatch.strip:GetHeight()), "the scale fits the strip")
 	local corr = ns.DotSlots()[1]
-	wb.expect("Corruption's bar is 18 of 30 s of the strip", m == "timelineH" and corr.bar:GetWidth() or corr.bar:GetHeight(), len * 18 / 30)
+	wb.expect("Corruption's bar is 18 s of the strip's scale", m == "timelineH" and corr.bar:GetWidth() or corr.bar:GetHeight(), len * 18 / sec)
 	local p, rel, rp = corr.mover:GetPoint(1)
 	wb.check(rel == corr.bar:GetStatusBarTexture(), "the icon rides the end of the fill")
 	wb.expect("at the fill's end", rp, m == "timelineH" and "RIGHT" or "TOP")
@@ -185,7 +185,7 @@ elseif m == "long" then
 	local curse
 	for _, slot in ipairs(ns.DotSlots()) do if slot.key == "curse" then curse = slot end end
 	wb.expect("named by the known curse", curse.name, "Curse of the Elements")
-	wb.expect("a 300 s curse keeps its true length (not capped)", curse.bar:GetWidth(), W * 300 / 30)
+	wb.expect("a 300 s curse keeps its true length (not capped)", curse.bar:GetWidth(), W * 300 / ns.dotWatch.scaleSec)
 	wb.check(curse.marker, "a static icon past the strip's end")
 	local _, mrel, mrp = curse.marker:GetPoint(1)
 	wb.check(mrel == curse.clip and mrp == "RIGHT", "just past the far end")
