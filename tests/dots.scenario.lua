@@ -275,19 +275,23 @@ elseif m == "castswitch" then
 	wb.check(corr.casts["Creature-0-1-1-1-100-1"], "the cast counts for the mob it was sent at")
 	wb.check(not corr.casts["Creature-0-1-1-1-101-2"], "not for the target picked while it flew")
 elseif m == "parked" then
+	-- since LibBound 87 the parked icons show only while placing the frame: in game the button's
+	-- show/hide never reached Lua, so they sat dim under live icons
 	local corr = ns.DotSlots()[1]
-	wb.combat(true)
-	corr.watch:Hide()
-	wb.check(corr.parked and corr.parked:IsShown() and corr.parked:GetAlpha() > 0, "missing on the target: a dim icon parked at now")
+	wb.combat(true); wb.advance(0.3)
+	wb.check(not (corr.parked and corr.parked:IsShown()), "in a fight: no parked icon")
+	wb.combat(false); wb.advance(0.3)
+	wb.slash("/fel unlock"); wb.advance(0.5)
+	corr.watch:Hide() -- the debuff is missing
+	wb.check(corr.parked and corr.parked:IsShown() and corr.parked:GetAlpha() > 0, "unlocked: a dim icon parked at now")
 	local _, rel = corr.parked:GetPoint(1)
 	wb.check(rel == ns.dotWatch.strip, "beside the strip")
-	corr.watch:Show()
-	wb.expect("up again: the parked icon goes", corr.parked:GetAlpha(), 0)
 elseif m == "parkedearly" then
 	local corr = ns.DotSlots()[1]
 	wb.check(not corr.bar, "no button from the game yet")
-	wb.combat(true); wb.advance(0.3)
-	wb.check(corr.parked and corr.parked:IsShown() and corr.parked:GetAlpha() > 0, "the parked reminder shows anyway")
+	wb.combat(false); wb.advance(0.3)
+	wb.slash("/fel unlock"); wb.advance(0.5)
+	wb.check(corr.parked and corr.parked:IsShown(), "unlocked: parked even with no button from the game")
 elseif m == "mouseover" then
 	local corr = ns.DotSlots()[1]
 	wb.combat(true)
