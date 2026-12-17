@@ -1,4 +1,4 @@
---@moods: bars unlock ooc notarget secret switch unknown nocontainer reloadcombat group timelineH timelineV long pulse pulseoff castgroup spellbook options report castids secretguid bookcombat castswitch parked parkedearly mouseover rankdur samename grouptarget focusgroup minimized rank1 seconds refused minimizefade mouseblocked initfail placefail owner ownerH locked
+--@moods: bars unlock ooc notarget secret switch unknown nocontainer reloadcombat group oldlook long pulse pulseoff castgroup spellbook options report castids secretguid bookcombat castswitch mouseover rankdur samename grouptarget focusgroup minimized rank1 seconds refused minimizefade mouseblocked initfail placefail owner locked
 -- Your DoTs on the target (Dots.lua, LibBound DotWatch): the game's aura container on "target"
 local T = dofile(wb.dir .. "/tests/_warlock.lua")
 local m = wb.mood
@@ -8,11 +8,12 @@ s.spells[172], s.spells[348], s.spells[980] = "Corruption", "Immolate", "Curse o
 if m ~= "rank1" and m ~= "rankdur" then s.spells[25311] = "Corruption" end -- the top rank: 18 s
 s.target = { name = "Defias Thug", enemy = true, guid = "Creature-0-1-1-1-100-1" }
 -- nocontainer logs in during a fight, so the build waits until the client has lost AuraContainer
-if m == "reloadcombat" or m == "nocontainer" or m == "bookcombat" or m == "parkedearly" or m == "rankdur" or m == "initfail" or m == "owner" or m == "ownerH" then s.inCombat = true end
+if m == "reloadcombat" or m == "nocontainer" or m == "bookcombat" or m == "rankdur" or m == "initfail" or m == "owner" then s.inCombat = true end
 if m == "long" then s.spells[1490] = "Curse of the Elements"; s.spells[980] = nil end
 if m == "castids" then s.spells[172] = nil; s.spells[555] = "Corruption" end
 if m == "castgroup" or m == "grouptarget" or m == "focusgroup" or m == "placefail" or m == "locked" then s.spells[1490] = "Curse of the Elements" end
-local look = (m == "timelineH" or m == "long" or m == "parked" or m == "parkedearly" or m == "rankdur" or m == "placefail" or m == "ownerH" or m == "locked") and "timelineH" or m == "timelineV" and "timelineV" or nil
+-- a timeline look saved before LibBound 93 (bars only since): these run as bars
+local look = (m == "long" or m == "rankdur" or m == "placefail" or m == "locked") and "timelineH" or m == "oldlook" and "timelineV" or nil
 local saved = {}
 if look then saved.dotLook = look end
 if m == "pulseoff" then saved.dotPulse = 0 end
@@ -50,7 +51,7 @@ local function inside(obj, frame)
 	end
 	return false
 end
-if m == "owner" or m == "ownerH" then -- the client's rule: what the button drives must be inside it
+if m == "owner" then -- the client's rule: what the button drives must be inside it
 	local CF = wb.G.CreateFrame
 	rawset(wb.G, "CreateFrame", function(kind, ...)
 		local f = CF(kind, ...)
@@ -70,15 +71,6 @@ if m == "owner" or m == "ownerH" then -- the client's rule: what the button driv
 			end
 			return add(c, key, filter, o)
 		end
-		return f
-	end)
-	wb.combat(false); wb.advance(0.5)
-end
-if m == "parkedearly" then -- the game hands over no button until the debuff first comes
-	local CF = wb.G.CreateFrame
-	rawset(wb.G, "CreateFrame", function(kind, ...)
-		local f = CF(kind, ...)
-		if kind == "AuraContainer" then f.AddAuraSlot = function() end end
 		return f
 	end)
 	wb.combat(false); wb.advance(0.5)
@@ -161,37 +153,28 @@ elseif m == "group" then
 	wb.check(curse, "one slot for the curses")
 	wb.check(curse.idSet[980] and curse.idSet[1490] and curse.idSet[18223], "holding every curse's ranks")
 	wb.expect("named by the first curse until one is cast", curse.name, "Curse of Agony")
-elseif m == "timelineH" or m == "timelineV" then
-	local len, sec = ns.dotWatch.scalePx, ns.dotWatch.scaleSec -- pixels for the scale's seconds (fits the longest DoT since LibBound 89)
-	wb.check(len <= (m == "timelineH" and ns.dotWatch.strip:GetWidth() or ns.dotWatch.strip:GetHeight()), "the scale fits the strip")
+elseif m == "oldlook" then
+	-- a timeline saved before LibBound 93: plain bars, nothing of the timeline built
+	local f = wb.frame(name)
+	wb.expect("as wide as a bar", f:GetWidth(), 170)
+	wb.expect("a row per debuff", f:GetHeight(), 3 * 18 + 2 * 2)
+	wb.check(ns.dotWatch.strip == nil and ns.dotWatch.scaleSec == nil, "no timeline strip or scale")
 	local corr = ns.DotSlots()[1]
-	wb.expect("Corruption's bar is 18 s of the strip's scale", m == "timelineH" and corr.bar:GetWidth() or corr.bar:GetHeight(), len * 18 / sec)
-	local p, rel, rp = corr.mover:GetPoint(1)
-	wb.check(rel == corr.bar:GetStatusBarTexture(), "the icon rides the end of the fill")
-	wb.expect("at the fill's end", rp, m == "timelineH" and "RIGHT" or "TOP")
-	local _, srel, sp = corr.bar:GetPoint(1)
-	wb.check(srel == corr.clip, "the bar starts in its clip")
-	wb.expect("from now", sp, m == "timelineH" and "LEFT" or "BOTTOM")
-	wb.check(inside(corr.bar, corr.button), "inside the game's button (the client drives only what it owns)")
-	wb.check(inside(corr.timeText, corr.button), "the seconds too")
 	local _, brel = corr.button:GetPoint(1)
-	wb.check(brel == ns.dotWatch.strip, "the button sits at now on the strip")
+	wb.check(brel == corr.iconTex, "the game's button sits on the row's icon")
+	wb.expect("the bar runs along the row", corr.bar:GetWidth(), 150)
+	wb.check(corr.marker == nil and corr.parked == nil, "no marker, no parked icon")
 	wb.slash("/fel unlock"); wb.advance(0.3)
-	wb.check(visible() and corr.sampleIcon and corr.sampleIcon:IsShown(), "unlocked: sample icons on the strip")
-	wb.slash("/fel lock"); wb.advance(0.3)
-	wb.check(not corr.sampleIcon:IsShown(), "locked again: gone")
+	wb.check(visible() and corr.sample:IsShown(), "unlocked: sample bars")
+	wb.check(corr.sampleIcon == nil, "no sample icons")
 elseif m == "long" then
-	local W = ns.dotWatch.scalePx
+	-- a 300 s curse: a bar like the others, nothing past its end
 	local curse
 	for _, slot in ipairs(ns.DotSlots()) do if slot.key == "curse" then curse = slot end end
 	wb.expect("named by the known curse", curse.name, "Curse of the Elements")
-	wb.expect("a 300 s curse keeps its true length (not capped)", curse.bar:GetWidth(), W * 300 / ns.dotWatch.scaleSec)
-	wb.check(curse.marker, "a static icon past the strip's end")
-	local _, mrel, mrp = curse.marker:GetPoint(1)
-	wb.check(mrel == curse.clip and mrp == "RIGHT", "just past the far end")
-	wb.check(inside(curse.marker, curse.button), "shown by the game with the debuff (no Lua in combat)")
-	wb.check(inside(curse.timeText, curse.clip), "its seconds are cut with the icon, not drawn past the strip")
-	wb.check(not ns.DotSlots()[1].marker:IsShown(), "an 18 s DoT shows none")
+	wb.expect("a full row's bar", curse.bar:GetWidth(), 150)
+	wb.check(curse.marker == nil, "no icon past the end")
+	wb.check(inside(curse.timeText, curse.clip), "its seconds inside the row")
 elseif m == "pulse" or m == "pulseoff" then
 	local corr = ns.DotSlots()[1]
 	wb.combat(true)
@@ -236,9 +219,10 @@ elseif m == "options" then
 			if r.__text and r:IsVisible() then seen[r.__text] = true end
 		end
 	end
-	for _, t in ipairs({ "Show DoT timers", "Corruption", "Immolate", "Curses", "Look", "Bars", "Timeline across", "Timeline up" }) do
+	for _, t in ipairs({ "Show DoT timers", "Corruption", "Immolate", "Curses" }) do
 		wb.check(seen[t], "the page shows " .. t)
 	end
+	wb.check(not seen.Look and not seen["Timeline across"], "no Look row (bars only since LibBound 93)")
 	local slider = false
 	for t in pairs(seen) do if t:find("^Pulse in the last") then slider = true end end
 	wb.check(slider, "the page shows the pulse slider")
@@ -259,7 +243,9 @@ elseif m == "secretguid" then
 	rawset(wb.G, "UnitGUID", function() return wb.SECRET end)
 	wb.combat(true)
 	wb.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-3", 172)
-	wb.check(ns.DotSlots()[1].casts["?"], "a hidden target GUID: the cast is kept under the shared key")
+	local key
+	for k in pairs(ns.DotSlots()[1].casts or {}) do key = k end
+	wb.check(key and key:find("^target:"), "a hidden target GUID: the cast is kept for the target then (LibBound 93)")
 elseif m == "bookcombat" then
 	FakeBook()
 	wb.fire("SPELLS_CHANGED") -- in combat: the scan waits
@@ -274,24 +260,6 @@ elseif m == "castswitch" then
 	wb.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-9", 172)
 	wb.check(corr.casts["Creature-0-1-1-1-100-1"], "the cast counts for the mob it was sent at")
 	wb.check(not corr.casts["Creature-0-1-1-1-101-2"], "not for the target picked while it flew")
-elseif m == "parked" then
-	-- since LibBound 87 the parked icons show only while placing the frame: in game the button's
-	-- show/hide never reached Lua, so they sat dim under live icons
-	local corr = ns.DotSlots()[1]
-	wb.combat(true); wb.advance(0.3)
-	wb.check(not (corr.parked and corr.parked:IsShown()), "in a fight: no parked icon")
-	wb.combat(false); wb.advance(0.3)
-	wb.slash("/fel unlock"); wb.advance(0.5)
-	corr.watch:Hide() -- the debuff is missing
-	wb.check(corr.parked and corr.parked:IsShown() and corr.parked:GetAlpha() > 0, "unlocked: a dim icon parked at now")
-	local _, rel = corr.parked:GetPoint(1)
-	wb.check(rel == ns.dotWatch.strip, "beside the strip")
-elseif m == "parkedearly" then
-	local corr = ns.DotSlots()[1]
-	wb.check(not corr.bar, "no button from the game yet")
-	wb.combat(false); wb.advance(0.3)
-	wb.slash("/fel unlock"); wb.advance(0.5)
-	wb.check(corr.parked and corr.parked:IsShown(), "unlocked: parked even with no button from the game")
 elseif m == "mouseover" then
 	local corr = ns.DotSlots()[1]
 	wb.combat(true)
@@ -345,6 +313,7 @@ elseif m == "minimized" then
 	f.IsProtected = function() return true end -- in game the containers may make it protected
 	wb.combat(true); wb.advance(0.5)
 	wb.check(visible(), "in combat: shown")
+	ns.db.dotMinimizable = true -- off by default since LibBound 93
 	f:Dismiss(); wb.advance(1)
 	wb.check(not visible(), "minimized in combat: stays out of sight")
 	wb.combat(false); wb.advance(0.5)
@@ -371,6 +340,7 @@ elseif m == "refused" then
 elseif m == "minimizefade" then
 	local f = wb.frame(name)
 	wb.combat(true); wb.advance(0.5)
+	ns.db.dotMinimizable = true -- off by default since LibBound 93
 	f:Dismiss(); wb.advance(0.5)
 	wb.check(wb.shown(name) and not visible(), "minimized in combat: faded, not hidden (it holds the game's containers)")
 	wb.combat(false); wb.advance(0.5)
@@ -394,7 +364,7 @@ elseif m == "placefail" then
 	curse.bar.SetSize = function() error("refused") end
 	wb.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "c-p", 1490)
 	wb.expect("relabelled without an error", curse.name, "Curse of the Elements")
-elseif m == "owner" or m == "ownerH" then
+elseif m == "owner" then
 	for _, slot in ipairs(ns.DotSlots()) do
 		wb.check(not slot.initErr, slot.key .. ": the client takes the bar (" .. tostring(slot.initErr) .. ")")
 		wb.check(slot.bar and slot.timeBound, slot.key .. ": bar and seconds bound")
