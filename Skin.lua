@@ -80,7 +80,7 @@ Bound.InstallSkin(ns, {
 	skins = { fel = fel },
 	order = { "fel", "blizzard", "flat" },
 	default = "fel",
-	about = { fel = "Charcoal and fel-green: smoke, runes in the corners, a green glow." },
+	about = { fel = "Charcoal and fel-green: smoke, runes and a green glow." },
 })
 Bound.InstallBuffTimers(ns)
 Bound.InstallMinimap(ns)
