@@ -28,6 +28,7 @@ Everything in Felbound can be set in the options window (`/fel`). These chat com
 | `/fel grid` | Turns snapping to the grid on or off. |
 | `/fel grid 30` | Sets the grid size (4 to 100) and turns snapping on. |
 | `/fel minimap` | Shows or hides the minimap button. |
+| `/fel stats` | Shows or hides the [stats panel](features/stats.html) beside the character sheet. |
 
 ## Tooltips
 
