@@ -21,3 +21,4 @@ Felbound does a few small warlock jobs for you. Each page below covers one of th
 - [Explanations in tooltips](explanations.html): a short explanation on every card and button.
 - [Nightfall](nightfall.html): Shadow Trance (instant Shadow Bolt) shown while you have it, in combat too.
 - [DoT timers](dots.html): your DoTs and curses on the target with the time left, as bars.
+- [Stats](stats.html): the stats your spec gears for, in a panel beside the character sheet.
