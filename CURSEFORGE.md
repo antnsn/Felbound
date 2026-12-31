@@ -26,6 +26,7 @@ Felbound reminds you of what a warlock needs between fights: a demon that isn't 
 - **DoT timers** (DoTs page): your DoTs and curses on the target as bars, drawn by the game so they keep running in dungeons, and every mob you DoT in a frame of its own with a timer per DoT, your target framed.
 - **Dismiss a card**: right-click it, and it stays away until the problem is fixed.
 - **Riding or in town**: buff cards can wait while you're mounted or in a city or inn (Skin page, off by default).
+- **Show when** (Reminders page): per buff reminder, always, only in a group, or not in a raid.
 - **Nightfall**: Shadow Trance (an instant Shadow Bolt) as a painted fel flame that burns while you have it, in combat too (drawn by the game). Or the plain icon, and a sound when it comes if you like. Procs page.
 - **Buff key** (Extras page): out of combat, each press casts the next thing a card asks for. In combat it casts Demon Armor.
 - **Well Rested and Well Fed**: a countdown before they run out, with a sound if you like.
