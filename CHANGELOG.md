@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - **Buff key in combat.** In a fight the key did nothing. Now each press casts Demon Armor (Demon Skin before you learn it) on you. The card goes away when the cast lands. From LibBound 97.
 - **Show when, per reminder** (new **Reminders** page): **Always** (default), **Only in a group** (party or raid) or **Hide in raid**. While it says no there is no card, no warning, and the buff key skips it. For Demon Armor, Well-Rested, Well Fed and Camp Benefits. From LibBound 98.
