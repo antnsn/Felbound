@@ -8,6 +8,10 @@ local function ArmorSpell()
 	return id and ns.SpellName(id)
 end
 ns.ArmorSpell = ArmorSpell
+local ARMOR_IDS = {}
+for _, list in ipairs({ D.demonSkin, D.demonArmor }) do
+	for _, id in ipairs(list) do ARMOR_IDS[#ARMOR_IDS + 1] = id end
+end
 
 ns.MakeBuffTimer({
 	key = "armor", point = "arPoint", frameName = "FelboundArmorFrame",
@@ -18,6 +22,8 @@ ns.MakeBuffTimer({
 	end,
 	active = function() return ArmorSpell() ~= nil end,
 	cast = ArmorSpell,
+	-- the armor only goes on you: a cast of it means it is up, in a fight too (buffs are hidden there)
+	castIDs = ARMOR_IDS, duration = 1800,
 	explain = ns.Help.armor,
 	goneText = "Missing: click to cast",
 })
